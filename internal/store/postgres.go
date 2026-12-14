@@ -63,8 +63,7 @@ func (p *PostgresStore) Get(id string) (*alerts.Alert, error) {
 }
 
 func (p *PostgresStore) Update(a *alerts.Alert) error {
-	args := p.rowArgs(a)
-	args = append(args, a.ID)
+	// $1 is the alert ID (the first value from rowArgs); it identifies the row.
 	_, err := p.pool.Exec(context.Background(), `
 		update sentinel_alerts set
 		  rule_id=$2, rule_key=$3, title=$4, severity=$5, status=$6, confidence=$7, mitre=$8,
@@ -72,7 +71,7 @@ func (p *PostgresStore) Update(a *alerts.Alert) error {
 		  unique_paths=$15, distinct_assets=$16, event_ids=$17, started_at=$18, last_seen_at=$19,
 		  assignee=$20, assigned_at=$21, status_changed_at=$22, responded_at=$23, resolved_at=$24,
 		  resolution=$25, actions=$26, extra=$27, created_at=$28
-		where id=$29`, args...)
+		where id=$1`, p.rowArgs(a)...)
 	if err != nil {
 		return fmt.Errorf("update alert: %w", err)
 	}
