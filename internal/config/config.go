@@ -1,6 +1,7 @@
 package config
 
 import (
+	"strings"
 	"time"
 
 	"github.com/spf13/viper"
@@ -56,6 +57,8 @@ func Load() (*Config, error) {
 
 	v := viper.New()
 	v.SetEnvPrefix("SENTINEL")
+	// Map nested keys to env names: store.kind -> SENTINEL_STORE_KIND.
+	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 	v.AutomaticEnv()
 	v.SetConfigName("config")
 	v.SetConfigType("yaml")
